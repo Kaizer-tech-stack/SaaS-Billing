@@ -1,0 +1,1097 @@
+/* ==========================================
+   BILYNTRA CUSTOMER PORTAL
+   Midnight Emerald Design System
+========================================== */
+
+.bp-layout,
+.bp-access {
+  --bp-bg: #001b22;
+  --bp-surface: #00262e;
+  --bp-card: #002c35;
+  --bp-border: #07515a;
+  --bp-primary: #00c9b4;
+  --bp-accent: #5eead4;
+  --bp-text: #e8f7fb;
+  --bp-muted: #8db6c5;
+  --bp-warning: #ffad68;
+
+  min-height: 100vh;
+  background: var(--bp-bg);
+  color: var(--bp-text);
+  font-family: "DM Sans", sans-serif;
+}
+
+.bp-layout h1,
+.bp-layout h2,
+.bp-layout h3,
+.bp-access h1,
+.bp-access h2 {
+  font-family: "Manrope", sans-serif;
+}
+
+.bp-layout button,
+.bp-access button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.bp-layout button:focus-visible,
+.bp-access button:focus-visible,
+.bp-layout summary:focus-visible {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 4px;
+}
+
+/* ==========================================
+   FALLBACK ACCESS SCREEN
+========================================== */
+
+.bp-access {
+  display: grid;
+  place-items: center;
+  padding: 30px 18px;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 10%,
+      rgba(0, 201, 180, 0.12),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 90% 90%,
+      rgba(0, 120, 150, 0.14),
+      transparent 45%
+    ),
+    #001b22;
+}
+
+.bp-access-card {
+  width: min(100%, 490px);
+  padding: 32px;
+  border: 1px solid var(--bp-border);
+  border-radius: 22px;
+  background: rgba(0, 44, 53, 0.9);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.25);
+  animation: bp-enter 0.4s ease;
+}
+
+.bp-access-card h1 {
+  margin: 12px 0;
+  font-size: clamp(24px, 4vw, 32px);
+  letter-spacing: -1px;
+}
+
+.bp-access-card p {
+  color: var(--bp-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ==========================================
+   BRANDING
+========================================== */
+
+.bp-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  margin-bottom: 35px;
+  background: transparent;
+  color: var(--bp-text);
+  text-align: left;
+}
+
+.bp-brand img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.bp-brand h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+
+.bp-brand small {
+  color: var(--bp-accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.bp-eyebrow {
+  color: var(--bp-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+/* ==========================================
+   CUSTOMER SIDEBAR
+========================================== */
+
+.bp-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 250px;
+  padding: 25px 17px;
+  display: flex;
+  flex-direction: column;
+
+  background: linear-gradient(180deg, #002d32, #001e27);
+
+  border-right: 1px solid var(--bp-border);
+  z-index: 20;
+  overflow-y: auto;
+}
+
+.bp-sidebar > .bp-eyebrow {
+  padding: 0 12px;
+  color: var(--bp-muted);
+  margin-bottom: 15px;
+}
+
+.bp-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bp-nav {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 12px;
+  background: transparent;
+  color: #b7d4df;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  transition: 0.2s ease;
+}
+
+.bp-nav svg {
+  flex-shrink: 0;
+}
+
+.bp-nav:hover,
+.bp-nav.active {
+  color: var(--bp-accent);
+  background: rgba(0, 201, 180, 0.1);
+  border-color: rgba(0, 201, 180, 0.2);
+}
+
+.bp-sidebar-footer {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+/* ==========================================
+   CUSTOMER PROFILE
+========================================== */
+
+.bp-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 5px;
+  border-top: 1px solid var(--bp-border);
+}
+
+.bp-profile strong,
+.bp-profile small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.bp-profile strong {
+  font-size: 12px;
+}
+
+.bp-profile small {
+  margin-top: 4px;
+  color: var(--bp-muted);
+  font-size: 10px;
+}
+
+.bp-avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: #07534f;
+  color: var(--bp-accent);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   MAIN CUSTOMER WORKSPACE
+========================================== */
+
+.bp-main {
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: 250px;
+}
+
+.bp-topbar {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 30px;
+  border-bottom: 1px solid var(--bp-border);
+  background: #00232b;
+  color: var(--bp-muted);
+  font-size: 12px;
+}
+
+.bp-content {
+  width: 100%;
+  max-width: 1450px;
+  margin: auto;
+  padding: 30px;
+  animation: bp-enter 0.35s ease;
+}
+
+.bp-page-heading {
+  margin-bottom: 25px;
+}
+
+.bp-page-heading h1 {
+  margin: 10px 0;
+  font-size: clamp(24px, 3vw, 31px);
+  letter-spacing: -0.8px;
+  overflow-wrap: anywhere;
+}
+
+.bp-page-heading p {
+  color: var(--bp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.bp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bp-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr)
+    minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* ==========================================
+   DASHBOARD STATISTIC CARDS
+========================================== */
+
+.bp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 15px;
+}
+
+.bp-stat,
+.bp-panel {
+  min-width: 0;
+  border: 1px solid var(--bp-border);
+
+  background: linear-gradient(145deg, #06343c, #00262e);
+
+  border-radius: 15px;
+  padding: 21px;
+  transition: border-color 0.2s ease;
+}
+
+.bp-stat:hover,
+.bp-panel:hover {
+  border-color: #198d86;
+}
+
+.bp-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(0, 201, 180, 0.11);
+  color: var(--bp-accent);
+  flex-shrink: 0;
+}
+
+.bp-stat > span {
+  display: block;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--bp-muted);
+}
+
+.bp-stat h2 {
+  margin: 8px 0;
+  font-size: 26px;
+  color: var(--bp-text);
+  overflow-wrap: anywhere;
+}
+
+.bp-stat > small {
+  color: var(--bp-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   SHARED PANEL HEADINGS
+========================================== */
+
+.bp-panel-heading {
+  margin-bottom: 22px;
+}
+
+.bp-panel-heading h3 {
+  margin: 0 0 7px;
+  font-size: 16px;
+  color: var(--bp-text);
+}
+
+.bp-panel-heading p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--bp-muted);
+}
+
+/* ==========================================
+   PRIMARY BUTTONS
+========================================== */
+
+.bp-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 17px;
+  margin-top: 18px;
+  border: 1px solid var(--bp-primary);
+  border-radius: 9px;
+  color: #00262e;
+  background: var(--bp-primary);
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  transition: 0.2s ease;
+}
+
+.bp-primary:hover {
+  background: #5eead4;
+  box-shadow: 0 5px 25px rgba(0, 201, 180, 0.15);
+}
+
+.bp-primary:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================
+   BILLING SUMMARY
+========================================== */
+
+.bp-summary-row,
+.bp-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--bp-border);
+}
+
+.bp-summary-row span,
+.bp-summary-total span {
+  color: var(--bp-muted);
+  font-size: 13px;
+}
+
+.bp-summary-row strong {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bp-summary-total strong {
+  font-family: "Manrope", sans-serif;
+  font-size: 26px;
+  color: var(--bp-accent);
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   USAGE ALLOWANCE METERS
+========================================== */
+
+.bp-meter {
+  padding: 14px 0;
+}
+
+.bp-meter-header,
+.bp-meter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.bp-meter-header {
+  margin-bottom: 12px;
+}
+
+.bp-meter-header span {
+  color: var(--bp-accent);
+}
+
+.bp-meter-footer {
+  margin-top: 10px;
+  color: var(--bp-muted);
+  font-size: 11px;
+}
+
+.bp-progress {
+  height: 9px;
+  border-radius: 20px;
+  background: #123e49;
+  overflow: hidden;
+}
+
+.bp-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+
+  background: linear-gradient(90deg, #009f91, #5eead4);
+
+  transition: width 0.4s ease;
+}
+
+.bp-progress-fill.exceeded {
+  background: linear-gradient(90deg, #e58a39, #ffad68);
+}
+
+.bp-warning {
+  color: var(--bp-warning) !important;
+}
+
+.bp-warning-message {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 13px;
+  padding: 11px;
+  background: rgba(255, 173, 104, 0.08);
+  border: 1px solid rgba(255, 173, 104, 0.2);
+  color: var(--bp-warning);
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bp-warning-message svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   BILLING INTEGRITY
+========================================== */
+
+.bp-integrity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.bp-integrity > svg {
+  color: var(--bp-accent);
+  flex-shrink: 0;
+}
+
+.bp-integrity p {
+  color: var(--bp-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ==========================================
+   SUBSCRIPTION PLAN COMPARISON
+========================================== */
+
+.bp-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.bp-plan {
+  padding: 22px;
+  border: 1px solid var(--bp-border);
+  border-radius: 14px;
+  background: var(--bp-surface);
+}
+
+.bp-plan.current {
+  border-color: var(--bp-primary);
+}
+
+.bp-plan h3 {
+  margin: 15px 0;
+}
+
+.bp-plan-price {
+  color: var(--bp-accent);
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+}
+
+.bp-plan-price small {
+  color: var(--bp-muted);
+  font-size: 11px;
+  font-weight: 400;
+  margin-left: 5px;
+}
+
+.bp-plan-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--bp-border);
+}
+
+.bp-plan-feature svg {
+  color: var(--bp-accent);
+  flex-shrink: 0;
+}
+
+.bp-plan-feature strong,
+.bp-plan-feature small {
+  display: block;
+}
+
+.bp-plan-feature strong {
+  font-size: 12px;
+}
+
+.bp-plan-feature small {
+  color: var(--bp-muted);
+  font-size: 11px;
+  margin-top: 5px;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   UNDERSTAND MY BILL — HERO
+========================================== */
+
+.bp-bill-hero {
+  padding: 30px;
+  border: 1px solid var(--bp-border);
+  border-radius: 16px;
+
+  background:
+    radial-gradient(circle at 90% 5%, rgba(0, 201, 180, 0.12), transparent 50%),
+    #002c35;
+}
+
+.bp-bill-hero h2 {
+  margin: 15px 0 8px;
+  color: var(--bp-accent);
+  font-size: clamp(36px, 6vw, 52px);
+  letter-spacing: -1.5px;
+  overflow-wrap: anywhere;
+}
+
+.bp-bill-hero p {
+  color: var(--bp-muted);
+  font-size: 13px;
+}
+
+.bp-bill-bar {
+  display: flex;
+  height: 12px;
+  margin-top: 27px;
+  background: #123e49;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bp-bill-bar > div:first-child {
+  background: var(--bp-primary);
+}
+
+.bp-bill-bar > div:last-child {
+  background: var(--bp-warning);
+}
+
+.bp-bill-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.bp-bill-legend span:first-child {
+  color: var(--bp-accent);
+}
+
+.bp-bill-legend span:last-child {
+  color: var(--bp-warning);
+}
+
+/* ==========================================
+   STEP-BY-STEP COMPUTATION
+========================================== */
+
+.bp-computation {
+  display: flex;
+  flex-direction: column;
+}
+
+.bp-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--bp-border);
+}
+
+.bp-step:last-child {
+  border-bottom: 0;
+  padding-bottom: 5px;
+}
+
+.bp-step-number {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(0, 201, 180, 0.12);
+  color: var(--bp-accent);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.bp-step > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.bp-step h4 {
+  margin: 6px 0 10px;
+  font-size: 15px;
+  color: var(--bp-text);
+}
+
+.bp-step p,
+.bp-details p {
+  color: var(--bp-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 8px 0;
+}
+
+.bp-step strong {
+  display: block;
+  margin-top: 14px;
+  color: var(--bp-accent);
+  font-size: 16px;
+}
+
+/* ==========================================
+   MATHEMATICAL EQUATIONS
+========================================== */
+
+.bp-equation {
+  padding: 13px 15px;
+  margin: 10px 0;
+  border: 1px solid var(--bp-border);
+  border-radius: 8px;
+  background: rgba(0, 201, 180, 0.055);
+  color: var(--bp-text);
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.bp-step .bp-final-amount {
+  font-size: 32px;
+  font-weight: 800;
+}
+
+/* ==========================================
+   EXPANDABLE MATHEMATICAL EXPLANATIONS
+========================================== */
+
+.bp-details {
+  padding: 17px;
+  margin-bottom: 12px;
+  border: 1px solid var(--bp-border);
+  border-radius: 10px;
+  background: var(--bp-surface);
+}
+
+.bp-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bp-accent);
+}
+
+.bp-details[open] summary {
+  margin-bottom: 18px;
+}
+
+/* ==========================================
+   CUSTOMER USAGE TABLE
+========================================== */
+
+.bp-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bp-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.bp-table th {
+  padding: 13px;
+  background: #063943;
+  color: var(--bp-accent);
+  font-size: 11px;
+}
+
+.bp-table td {
+  padding: 15px 13px;
+  border-color: var(--bp-border);
+  color: var(--bp-text);
+  font-size: 12px;
+}
+
+.bp-table tbody tr:hover {
+  background: rgba(0, 201, 180, 0.055);
+}
+
+.bp-table-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.bp-table-scroll::-webkit-scrollbar-track {
+  background: #00262e;
+}
+
+.bp-table-scroll::-webkit-scrollbar-thumb {
+  background: #347b78;
+  border-radius: 10px;
+}
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
+
+.bp-status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #103f4a;
+  color: var(--bp-text);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bp-status.good {
+  background: #064b40;
+  color: #5eead4;
+}
+
+.bp-status.warning {
+  background: #503825;
+  color: #ffbf88;
+}
+
+/* ==========================================
+   CUSTOMER INVOICE
+========================================== */
+
+.bp-invoice-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.bp-invoice-top h3 {
+  margin: 0 0 6px;
+}
+
+.bp-invoice-top small {
+  color: var(--bp-muted);
+}
+
+.bp-invoice-top > .bp-status {
+  margin-left: auto;
+}
+
+/* ==========================================
+   BILL SIMULATOR FORM
+========================================== */
+
+.bp-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.bp-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--bp-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bp-form input,
+.bp-form select {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+  border: 1px solid var(--bp-border);
+  border-radius: 9px;
+  background: #00262e;
+  color: var(--bp-text);
+  font-size: 14px;
+}
+
+.bp-form input:focus,
+.bp-form select:focus {
+  outline: none;
+  border-color: var(--bp-primary);
+  box-shadow: 0 0 0 3px rgba(0, 201, 180, 0.1);
+}
+
+.bp-form small {
+  color: var(--bp-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.bp-form select option {
+  background: #00262e;
+  color: var(--bp-text);
+}
+
+/* ==========================================
+   CUSTOMER FOOTER
+========================================== */
+
+.bp-footer {
+  margin-top: 35px;
+  text-align: center;
+  color: var(--bp-muted);
+  font-size: 11px;
+}
+
+/* ==========================================
+   ADMIN WORKSPACE SWITCH BUTTON
+========================================== */
+
+.bp-admin-switch {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}
+
+.bp-switch-button {
+  padding: 9px 13px;
+  border: 1px solid #07515a;
+  border-radius: 8px;
+  background: #002c35;
+  color: #5eead4;
+  font-size: 12px;
+}
+
+.bp-switch-button:hover {
+  border-color: #00c9b4;
+  background: #064049;
+}
+
+/* ==========================================
+   ENTRANCE ANIMATION
+========================================== */
+
+@keyframes bp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   TABLET RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1100px) {
+  .bp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bp-plan-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 800px) {
+  .bp-sidebar {
+    position: relative;
+    width: 100%;
+    padding: 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--bp-border);
+  }
+
+  .bp-sidebar .bp-brand {
+    margin-bottom: 20px;
+  }
+
+  .bp-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bp-sidebar-footer {
+    padding-top: 12px;
+  }
+
+  .bp-main {
+    margin-left: 0;
+  }
+
+  .bp-topbar {
+    padding: 15px 18px;
+  }
+
+  .bp-content {
+    padding: 22px 16px;
+  }
+
+  .bp-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE SCREENS
+========================================== */
+
+@media (max-width: 480px) {
+  .bp-access-card {
+    padding: 22px;
+  }
+
+  .bp-stats {
+    gap: 10px;
+  }
+
+  .bp-stat,
+  .bp-panel {
+    padding: 15px;
+  }
+
+  .bp-stat h2 {
+    font-size: 20px;
+  }
+
+  .bp-bill-hero {
+    padding: 22px;
+  }
+
+  .bp-step {
+    gap: 12px;
+  }
+
+  .bp-step-number {
+    width: 29px;
+    height: 29px;
+  }
+
+  .bp-meter-footer {
+    flex-wrap: wrap;
+  }
+
+  .bp-summary-total strong {
+    font-size: 21px;
+  }
+
+  .bp-invoice-top {
+    flex-wrap: wrap;
+  }
+
+  .bp-topbar {
+    flex-wrap: wrap;
+  }
+
+  .bp-nav {
+    padding: 11px 8px;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-layout *,
+  .bp-access * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

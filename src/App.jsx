@@ -1,30 +1,53 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
+
 import {
   Activity,
   BarChart3,
   CheckCircle2,
+  CircleAlert,
   FileText,
   LayoutDashboard,
   Users,
   X,
   FlaskConical,
+  LogOut,
 } from "lucide-react";
 
-// Data
+// ==========================================
+// DATA
+// ==========================================
+
 import { seedCustomers, seedUsage } from "./data/seedData";
+import { plans } from "./data/plans";
 
-// Services
-import { generateInvoices, findDuplicates } from "./services/billingService";
+// ==========================================
+// SERVICES
+// ==========================================
 
-// Utilities
+import {
+  generateInvoices,
+  findDuplicates,
+  buildInvoice,
+} from "./services/billingService";
+
+// ==========================================
+// UTILITIES
+// ==========================================
+
 import { money } from "./utils/formatters";
 
-// Layout components
+// ==========================================
+// ADMIN LAYOUT
+// ==========================================
+
 import Sidebar from "./components/layout/Sidebar";
 import Navbar from "./components/layout/Navbar";
 import PageHeader from "./components/layout/PageHeader";
 
-// Pages
+// ==========================================
+// ADMIN PAGES
+// ==========================================
+
 import Dashboard from "./pages/Dashboard";
 import Customers from "./pages/Customers";
 import UsageRecords from "./pages/UsageRecords";
@@ -32,193 +55,661 @@ import Invoices from "./pages/Invoices";
 import Reports from "./pages/Reports";
 import AlgorithmLab from "./pages/AlgorithmLab";
 
-// Modals
+// ==========================================
+// CUSTOMER AND AUTHENTICATION PAGES
+// ==========================================
+
+import AuthPage from "./pages/auth/AuthPage";
+import CustomerPortal from "./pages/customer/CustomerPortal";
+
+// ==========================================
+// MODALS
+// ==========================================
+
 import RecordModal from "./components/modals/RecordModal";
 
+// ==========================================
+// LOCAL STORAGE KEYS
+// ==========================================
+
+const CUSTOMERS_KEY = "bilyntra-customers";
+const USAGE_KEY = "bilyntra-usage";
+
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
+
+function loadStoredData(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+
+    if (!saved) {
+      return fallback;
+    }
+
+    const parsed = JSON.parse(saved);
+
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch (error) {
+    console.warn("Unable to load saved data:", error);
+
+    return fallback;
+  }
+}
+
+function normalizeEmail(email) {
+  return String(email ?? "")
+    .trim()
+    .toLowerCase();
+}
+
+function normalizeEventId(eventId) {
+  return String(eventId ?? "")
+    .trim()
+    .toLowerCase();
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function generateCustomerId(customers) {
+  const nextId =
+    Math.max(
+      1000,
+      ...customers.map(
+        (customer) => Number(String(customer.id).replace("CUS-", "")) || 0,
+      ),
+    ) + 1;
+
+  return `CUS-${nextId}`;
+}
+
+function generateUsageId(records) {
+  const nextId =
+    Math.max(
+      0,
+      ...records.map(
+        (record) => Number(String(record.id).replace("USG-", "")) || 0,
+      ),
+    ) + 1;
+
+  return `USG-${String(nextId).padStart(4, "0")}`;
+}
+
+// ==========================================
+// MAIN APPLICATION
+// ==========================================
+
 function App() {
-  // Main application state
+  // ========================================
+  // WORKSPACE STATE
+  // ========================================
+
+  const [workspace, setWorkspace] = useState(null);
+
+  // ========================================
+  // ADMIN APPLICATION STATE
+  // ========================================
+
   const [page, setPage] = useState("Dashboard");
+
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  const [customers, setCustomers] = useState(seedCustomers);
-  const [usage, setUsage] = useState(seedUsage);
+  // ========================================
+  // PERSISTENT APPLICATION DATA
+  // ========================================
+
+  const [customers, setCustomers] = useState(() =>
+    loadStoredData(CUSTOMERS_KEY, seedCustomers),
+  );
+
+  const [usage, setUsage] = useState(() =>
+    loadStoredData(USAGE_KEY, seedUsage),
+  );
+
+  // ========================================
+  // SEARCH AND FILTER STATE
+  // ========================================
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
-  const [modal, setModal] = useState("");
-  const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [selectedUsage, setSelectedUsage] = useState(null);
-  const [toast, setToast] = useState("");
-
   const [usageFilter, setUsageFilter] = useState("All");
 
-  // Generate invoices automatically
+  // ========================================
+  // MODAL STATE
+  // ========================================
+
+  const [modal, setModal] = useState("");
+
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+
+  const [selectedUsage, setSelectedUsage] = useState(null);
+
+  // ========================================
+  // TOAST NOTIFICATION STATE
+  // ========================================
+
+  const [toast, setToast] = useState(null);
+
+  const toastTimer = useRef(null);
+
+  // ========================================
+  // SAVE CUSTOMERS
+  // ========================================
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers));
+    } catch (error) {
+      console.warn("Unable to save customers:", error);
+    }
+  }, [customers]);
+
+  // ========================================
+  // SAVE USAGE RECORDS
+  // ========================================
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(USAGE_KEY, JSON.stringify(usage));
+    } catch (error) {
+      console.warn("Unable to save usage records:", error);
+    }
+  }, [usage]);
+
+  // ========================================
+  // CLEAN UP NOTIFICATION TIMER
+  // ========================================
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  // ========================================
+  // AUTOMATIC INVOICE GENERATION
+  // ========================================
+
   const invoices = useMemo(
     () => generateInvoices(customers, usage),
     [customers, usage],
   );
 
-  // Detect duplicate usage events
+  // ========================================
+  // DUPLICATE DETECTION
+  // ========================================
+
   const duplicates = useMemo(() => findDuplicates(usage), [usage]);
 
-  // Calculate total revenue
+  // ========================================
+  // TOTAL REVENUE
+  // ========================================
+
   const revenue = invoices.reduce((sum, invoice) => sum + invoice.total, 0);
 
-  // Notification handler
-  const notify = (message) => {
-    setToast(message);
+  // ========================================
+  // NOTIFICATION HANDLER
+  // ========================================
 
-    window.setTimeout(() => {
-      setToast("");
-    }, 2800);
+  const notify = (message, type = "success") => {
+    window.clearTimeout(toastTimer.current);
+
+    setToast({
+      message,
+      type,
+    });
+
+    toastTimer.current = window.setTimeout(() => {
+      setToast(null);
+    }, 3000);
   };
 
-  // Add a new customer
+  // ========================================
+  // CLOSE MODAL
+  // ========================================
+
+  const closeModal = () => {
+    setModal("");
+    setSelectedCustomer(null);
+    setSelectedUsage(null);
+  };
+
+  // ========================================
+  // DEMO LOGIN
+  // ========================================
+
+  const handleLogin = (account) => {
+    if (account.role === "admin") {
+      setPage("Dashboard");
+      setSearch("");
+      setFilter("All");
+      setUsageFilter("All");
+      setWorkspace({ role: "admin" });
+      return;
+    }
+
+    if (account.role === "customer") {
+      const customerExists = customers.some(
+        (customer) => customer.id === account.customerId,
+      );
+
+      if (!customerExists) {
+        return;
+      }
+
+      setWorkspace({
+        role: "customer",
+        customerId: account.customerId,
+      });
+    }
+  };
+
+  // ========================================
+  // LOGOUT / SWITCH WORKSPACE
+  // ========================================
+
+  const handleLogout = () => {
+    closeModal();
+
+    setWorkspace(null);
+    setPage("Dashboard");
+    setSearch("");
+    setFilter("All");
+    setUsageFilter("All");
+    setIsMobileSidebarOpen(false);
+
+    window.clearTimeout(toastTimer.current);
+    setToast(null);
+  };
+
+  // ========================================
+  // CUSTOMER SELF-REGISTRATION
+  // ========================================
+
+  const registerCustomer = (details) => {
+    const name = String(details.name ?? "").trim();
+
+    const email = normalizeEmail(details.email);
+
+    const selectedPlan = details.plan;
+
+    // Required field validation
+
+    if (!name || !email) {
+      return {
+        success: false,
+        message: "Please complete all required fields.",
+      };
+    }
+
+    // Company name validation
+
+    if (name.length > 100) {
+      return {
+        success: false,
+        message: "Company name is too long.",
+      };
+    }
+
+    // Email validation
+
+    if (!isValidEmail(email) || email.length > 254) {
+      return {
+        success: false,
+        message: "Please enter a valid email address.",
+      };
+    }
+
+    // Subscription validation
+
+    if (!Object.hasOwn(plans, selectedPlan)) {
+      return {
+        success: false,
+        message: "Please select a valid subscription plan.",
+      };
+    }
+
+    // Duplicate email validation
+
+    const emailExists = customers.some(
+      (customer) => normalizeEmail(customer.email) === email,
+    );
+
+    if (emailExists) {
+      return {
+        success: false,
+        message: "An account with this email already exists.",
+      };
+    }
+
+    // Generate new customer record
+
+    const newCustomer = {
+      id: generateCustomerId(customers),
+      name,
+      email,
+      plan: selectedPlan,
+      status: "Active",
+    };
+
+    // Add customer to the shared application data
+
+    setCustomers((previous) => [...previous, newCustomer]);
+
+    // Automatically access the customer workspace
+
+    setWorkspace({
+      role: "customer",
+      customerId: newCustomer.id,
+    });
+
+    return {
+      success: true,
+      customer: newCustomer,
+    };
+  };
+
+  // ========================================
+  // ADMIN: ADD CUSTOMER
+  // ========================================
+
   const addCustomer = (e) => {
     e.preventDefault();
 
     const data = new FormData(e.currentTarget);
 
-    setCustomers((old) => [
-      ...old,
+    const name = String(data.get("name") ?? "").trim();
+
+    const email = normalizeEmail(data.get("email"));
+
+    const selectedPlan = data.get("plan");
+
+    if (!name || !isValidEmail(email)) {
+      notify("Please enter a valid company name and email.", "error");
+
+      return;
+    }
+
+    if (!Object.hasOwn(plans, selectedPlan)) {
+      notify("Please select a valid plan.", "error");
+
+      return;
+    }
+
+    const emailExists = customers.some(
+      (customer) => normalizeEmail(customer.email) === email,
+    );
+
+    if (emailExists) {
+      notify("A customer with this email already exists.", "error");
+
+      return;
+    }
+
+    setCustomers((previous) => [
+      ...previous,
       {
-        id: `CUS-${1001 + old.length}`,
-        name: data.get("name").trim(),
-        email: data.get("email").trim(),
-        plan: data.get("plan"),
+        id: generateCustomerId(previous),
+        name,
+        email,
+        plan: selectedPlan,
         status: "Active",
       },
     ]);
-    setSelectedCustomer(null);
 
-    setModal("");
+    closeModal();
+
     notify("Customer added successfully.");
   };
 
-  // Open customer for editing
+  // ========================================
+  // ADMIN: OPEN CUSTOMER EDIT MODAL
+  // ========================================
+
   const editCustomer = (customer) => {
     setSelectedCustomer(customer);
     setModal("customer");
   };
 
-  // Update existing customer
+  // ========================================
+  // ADMIN: UPDATE CUSTOMER
+  // ========================================
+
   const updateCustomer = (e) => {
     e.preventDefault();
 
+    if (!selectedCustomer) {
+      return;
+    }
+
     const data = new FormData(e.currentTarget);
 
-    setCustomers((old) =>
-      old.map((customer) =>
+    const name = String(data.get("name") ?? "").trim();
+
+    const email = normalizeEmail(data.get("email"));
+
+    const selectedPlan = data.get("plan");
+
+    const status = data.get("status");
+
+    if (!name || !isValidEmail(email)) {
+      notify("Please enter a valid company name and email.", "error");
+
+      return;
+    }
+
+    if (!Object.hasOwn(plans, selectedPlan)) {
+      notify("Please select a valid plan.", "error");
+
+      return;
+    }
+
+    if (!["Active", "Past due"].includes(status)) {
+      notify("Invalid customer status.", "error");
+
+      return;
+    }
+
+    const emailExists = customers.some(
+      (customer) =>
+        customer.id !== selectedCustomer.id &&
+        normalizeEmail(customer.email) === email,
+    );
+
+    if (emailExists) {
+      notify("This email is already used by another customer.", "error");
+
+      return;
+    }
+
+    setCustomers((previous) =>
+      previous.map((customer) =>
         customer.id === selectedCustomer.id
           ? {
               ...customer,
-              name: data.get("name").trim(),
-              email: data.get("email").trim(),
-              plan: data.get("plan"),
-              status: data.get("status"),
+              name,
+              email,
+              plan: selectedPlan,
+              status,
             }
           : customer,
       ),
     );
 
-    setSelectedCustomer(null);
-    setModal("");
+    closeModal();
 
     notify("Customer updated successfully.");
   };
 
-  // Add a new usage record
+  // ========================================
+  // USAGE FORM VALIDATION
+  // ========================================
+
+  const validateUsage = (data, excludedId = null) => {
+    const eventId = String(data.get("eventId") ?? "").trim();
+
+    const customerId = data.get("customerId");
+
+    const metric = data.get("metric");
+
+    const rawQuantity = String(data.get("quantity") ?? "").trim();
+
+    const quantity = Number(rawQuantity);
+
+    const date = data.get("date");
+
+    if (!eventId) {
+      return {
+        success: false,
+        message: "Event ID is required.",
+      };
+    }
+
+    if (!customers.some((customer) => customer.id === customerId)) {
+      return {
+        success: false,
+        message: "Please select a valid customer.",
+      };
+    }
+
+    if (!["API requests", "Storage (GB)", "Transactions"].includes(metric)) {
+      return {
+        success: false,
+        message: "Please select a valid usage metric.",
+      };
+    }
+
+    if (rawQuantity === "" || !Number.isSafeInteger(quantity) || quantity < 1) {
+      return {
+        success: false,
+        message: "Quantity must be a positive whole number.",
+      };
+    }
+
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return {
+        success: false,
+        message: "Please select a valid date.",
+      };
+    }
+
+    const duplicate = usage.some(
+      (record) =>
+        record.id !== excludedId &&
+        normalizeEventId(record.eventId) === normalizeEventId(eventId),
+    );
+
+    if (duplicate) {
+      return {
+        success: false,
+        message: "Duplicate event ID. Use a unique event ID.",
+      };
+    }
+
+    return {
+      success: true,
+      record: {
+        eventId,
+        customerId,
+        metric,
+        quantity,
+        date,
+      },
+    };
+  };
+
+  // ========================================
+  // ADMIN: ADD USAGE RECORD
+  // ========================================
+
   const addUsage = (e) => {
     e.preventDefault();
 
     const data = new FormData(e.currentTarget);
-    const eventId = data.get("eventId").trim();
 
-    const duplicate = usage.some(
-      (record) => record.eventId.toLowerCase() === eventId.toLowerCase(),
-    );
+    const result = validateUsage(data);
 
-    if (duplicate) {
-      notify("Duplicate event ID. This record was not saved.");
+    if (!result.success) {
+      notify(result.message, "error");
+
       return;
     }
 
-    setUsage((old) => [
-      ...old,
+    setUsage((previous) => [
+      ...previous,
       {
-        id: `USG-${String(
-          Math.max(
-            0,
-            ...old.map((record) => Number(record.id.replace("USG-", "")) || 0),
-          ) + 1,
-        ).padStart(4, "0")}`,
-        eventId,
-        customerId: data.get("customerId"),
-        metric: data.get("metric"),
-        quantity: Number(data.get("quantity")),
-        date: data.get("date"),
+        id: generateUsageId(previous),
+        ...result.record,
       },
     ]);
 
-    setSelectedUsage(null);
-    setModal("");
+    closeModal();
 
     notify("Usage record saved successfully.");
   };
 
-  // Open usage record for editing
+  // ========================================
+  // ADMIN: EDIT USAGE RECORD
+  // ========================================
+
   const editUsage = (record) => {
     setSelectedUsage(record);
     setModal("usage");
   };
 
-  // Open usage record for viewing
+  // ========================================
+  // ADMIN: VIEW USAGE RECORD
+  // ========================================
+
   const viewUsage = (record) => {
     setSelectedUsage(record);
     setModal("viewUsage");
   };
 
-  // Update existing usage record
+  // ========================================
+  // ADMIN: UPDATE USAGE RECORD
+  // ========================================
+
   const updateUsage = (e) => {
     e.preventDefault();
 
-    const data = new FormData(e.currentTarget);
-    const eventId = data.get("eventId").trim();
-
-    const duplicate = usage.some(
-      (record) =>
-        record.id !== selectedUsage.id &&
-        record.eventId.toLowerCase() === eventId.toLowerCase(),
-    );
-
-    if (duplicate) {
-      notify("This event ID already exists. Please use a unique ID.");
+    if (!selectedUsage) {
       return;
     }
 
-    setUsage((old) =>
-      old.map((record) =>
+    const data = new FormData(e.currentTarget);
+
+    const result = validateUsage(data, selectedUsage.id);
+
+    if (!result.success) {
+      notify(result.message, "error");
+
+      return;
+    }
+
+    setUsage((previous) =>
+      previous.map((record) =>
         record.id === selectedUsage.id
           ? {
               ...record,
-              eventId,
-              customerId: data.get("customerId"),
-              metric: data.get("metric"),
-              quantity: Number(data.get("quantity")),
-              date: data.get("date"),
+              ...result.record,
             }
           : record,
       ),
     );
 
-    setSelectedUsage(null);
-    setModal("");
+    closeModal();
 
     notify("Usage record updated successfully.");
   };
 
-  // Navigation configuration
+  // ========================================
+  // ADMIN NAVIGATION
+  // ========================================
+
   const nav = [
     ["Dashboard", LayoutDashboard],
     ["Customers", Users],
@@ -228,14 +719,18 @@ function App() {
     ["Algorithm Lab", FlaskConical],
   ];
 
-  // Handle navigation
   const handleNavigation = (nextPage) => {
     setPage(nextPage);
     setSearch("");
+    setFilter("All");
+    setUsageFilter("All");
     setIsMobileSidebarOpen(false);
   };
 
-  // Filter customers
+  // ========================================
+  // CUSTOMER FILTERING
+  // ========================================
+
   const filteredCustomers = customers.filter(
     (customer) =>
       `${customer.name} ${customer.email} ${customer.id}`
@@ -244,13 +739,21 @@ function App() {
       (filter === "All" || customer.status === filter),
   );
 
-  // Filter usage records
+  // ========================================
+  // USAGE FILTERING
+  // ========================================
+
   const filteredUsage = usage.filter((record) => {
     const customerName =
       customers.find((customer) => customer.id === record.customerId)?.name ||
       "";
 
-    return `${record.id} ${record.eventId} ${customerName} ${record.metric}`
+    return `
+      ${record.id}
+      ${record.eventId}
+      ${customerName}
+      ${record.metric}
+    `
       .toLowerCase()
       .includes(search.toLowerCase());
   });
@@ -263,37 +766,48 @@ function App() {
     return true;
   });
 
-  // Verify invoice
+  // ========================================
+  // ADMIN: VERIFY INVOICE
+  // ========================================
+
   const verifyInvoice = (invoice) => {
-    notify(`${invoice.id}: recalculated total is ${money(invoice.total)}.`);
+    try {
+      const recalculated = buildInvoice(invoice.customer, usage);
+
+      const isValid = Math.abs(recalculated.total - invoice.total) < 0.000001;
+
+      if (isValid) {
+        notify(
+          `${invoice.id}: verified total is ${money(recalculated.total)}.`,
+        );
+      } else {
+        notify(`${invoice.id}: calculation mismatch detected.`, "error");
+      }
+    } catch (error) {
+      notify(error.message || "Invoice verification failed.", "error");
+    }
   };
 
-  // Dashboard card navigation
+  // ========================================
+  // DASHBOARD CARD NAVIGATION
+  // ========================================
+
   const handleDashboardCardClick = (destination) => {
     setSearch("");
 
-    if (destination === "Customers") {
-      setFilter("Active");
-    } else {
-      setFilter("All");
-    }
+    setFilter(destination === "Customers" ? "Active" : "All");
 
-    if (destination === "Usage Records") {
-      setUsageFilter("All");
-    }
+    setUsageFilter(destination === "Duplicates" ? "Duplicates" : "All");
 
-    if (destination === "Duplicates") {
-      setUsageFilter("Duplicates");
-      setPage("Usage Records");
-      setIsMobileSidebarOpen(false);
-      return;
-    }
+    setPage(destination === "Duplicates" ? "Usage Records" : destination);
 
-    setPage(destination);
     setIsMobileSidebarOpen(false);
   };
 
-  // Render selected page
+  // ========================================
+  // ADMIN PAGE RENDERING
+  // ========================================
+
   const renderPage = () => {
     switch (page) {
       case "Dashboard":
@@ -369,6 +883,65 @@ function App() {
     }
   };
 
+  // ========================================
+  // LOGIN AND REGISTRATION PAGE
+  // ========================================
+
+  if (!workspace) {
+    return (
+      <AuthPage
+        customers={customers}
+        onLogin={handleLogin}
+        onRegister={registerCustomer}
+      />
+    );
+  }
+
+  // ========================================
+  // CUSTOMER WORKSPACE
+  // ========================================
+
+  if (workspace.role === "customer") {
+    const currentCustomer = customers.find(
+      (customer) => customer.id === workspace.customerId,
+    );
+
+    const currentInvoice = invoices.find(
+      (invoice) => invoice.customer.id === workspace.customerId,
+    );
+
+    return (
+      <CustomerPortal
+        key={workspace.customerId}
+        customer={currentCustomer}
+        invoice={currentInvoice}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // ========================================
+  // INVALID WORKSPACE
+  // ========================================
+
+  if (workspace.role !== "admin") {
+    return (
+      <div className="auth-layout">
+        <section className="auth-card">
+          <h2>Access denied</h2>
+
+          <button type="button" className="auth-primary" onClick={handleLogout}>
+            Return to sign in
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  // ========================================
+  // ADMIN WORKSPACE
+  // ========================================
+
   return (
     <div className="layout">
       <Sidebar
@@ -398,40 +971,90 @@ function App() {
         />
 
         <section className="content">
+          {/* Workspace switch */}
+
+          <div className="bp-admin-switch">
+            <button
+              type="button"
+              className="bp-switch-button"
+              onClick={handleLogout}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+              }}
+            >
+              <LogOut size={15} />
+              Switch workspace
+            </button>
+          </div>
+
+          {/* Admin page header */}
+
           <PageHeader
             page={page}
-            onAddCustomer={() => setModal("customer")}
-            onAddUsage={() => setModal("usage")}
+            onAddCustomer={() => {
+              setSelectedCustomer(null);
+              setModal("customer");
+            }}
+            onAddUsage={() => {
+              setSelectedUsage(null);
+              setModal("usage");
+            }}
           />
+
+          {/* Selected admin page */}
 
           {renderPage()}
         </section>
       </main>
 
       {/* Toast notification */}
-      {toast && (
-        <div className="toast">
-          <CheckCircle2 size={17} />
-          {toast}
 
-          <button onClick={() => setToast("")}>
+      {toast && (
+        <div
+          className="toast"
+          role={toast.type === "error" ? "alert" : "status"}
+          style={
+            toast.type === "error"
+              ? {
+                  background: "#512c2b",
+                  borderColor: "#984d45",
+                }
+              : undefined
+          }
+        >
+          {toast.type === "error" ? (
+            <CircleAlert size={17} style={{ color: "#ffb4b4" }} />
+          ) : (
+            <CheckCircle2 size={17} />
+          )}
+
+          <span>{toast.message}</span>
+
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => {
+              window.clearTimeout(toastTimer.current);
+
+              setToast(null);
+            }}
+          >
             <X size={15} />
           </button>
         </div>
       )}
 
       {/* Customer and usage modal */}
+
       {modal && (
         <RecordModal
           modal={modal}
           customers={customers}
           selectedCustomer={selectedCustomer}
           selectedUsage={selectedUsage}
-          onClose={() => {
-            setModal("");
-            setSelectedCustomer(null);
-            setSelectedUsage(null);
-          }}
+          onClose={closeModal}
           onAddCustomer={addCustomer}
           onUpdateCustomer={updateCustomer}
           onAddUsage={addUsage}
